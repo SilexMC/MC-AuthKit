@@ -29,3 +29,15 @@ Never derive `Debug` directly on raw token or password fields. Always wrap crede
 ## 7. Omitting `selectedProfile` on Bound Yggdrasil `/authserver/refresh`
 
 Yggdrasil / authlib-injector servers reject `POST /authserver/refresh` with `IllegalArgumentException` if `selectedProfile` is sent for an access token that already has a bound profile. Only include `selectedProfile` when binding an unbound token via `PendingProfileSelection::select_profile`, and omit it during routine `YggdrasilClient::refresh`.
+
+## 8. Bounded HTTP Body Reads & Consistent `AuthError::Json` Mapping
+
+Never call unbounded `response.text().await` or `response.json().await` on untrusted authentication endpoints. Read bodies through the shared 1 MiB bounded reader in `src/http.rs` and decode with `serde_json::from_str` so oversized responses are rejected before allocating unbounded memory and malformed 200 payloads map consistently to `AuthError::Json` (not `AuthError::Http`).
+
+## 9. Avoiding `Instant` / `Duration` Overflow in Device Code Polling
+
+Remote OAuth2 servers can return extreme `expires_in` or `interval` values (up to `u64::MAX`). Always use `Instant::checked_add` and `Duration::saturating_add` in `poll_device_code` instead of unchecked `+` / `+=` to prevent runtime panics.
+
+## 10. Browser Speculative Pre-Connections on `LoopbackServer`
+
+Desktop browsers routinely open speculative TCP connections to `127.0.0.1` and close or reset unused sockets immediately. `LoopbackServer` must ignore per-connection read errors and continue accepting until the real callback arrives, times out, or the future is dropped.

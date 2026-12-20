@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::account::SecretToken;
 use crate::error::{AuthError, Result, XstsErrorCode};
+use crate::http::{MAX_RESPONSE_BODY_BYTES, read_bounded_text};
 use crate::microsoft::{RpsTicketPrefix, truncate_error_body};
 
 const XBL_AUTH_METHOD: &str = "RPS";
@@ -123,7 +124,7 @@ pub async fn exchange_xbl(
         token_type: TOKEN_TYPE_JWT,
     };
 
-    let response = client
+    let mut response = client
         .post(xbl_auth_url)
         .header(reqwest::header::ACCEPT, "application/json")
         .header(XBL_CONTRACT_VERSION_HEADER, XBL_CONTRACT_VERSION)
@@ -132,7 +133,8 @@ pub async fn exchange_xbl(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body =
+        read_bounded_text(&mut response, MAX_RESPONSE_BODY_BYTES, "Xbox Live response").await?;
     if !status.is_success() {
         return Err(AuthError::UnexpectedStatus {
             status: status.as_u16(),
@@ -174,7 +176,7 @@ pub async fn exchange_xsts(
         token_type: TOKEN_TYPE_JWT,
     };
 
-    let response = client
+    let mut response = client
         .post(xsts_auth_url)
         .header(reqwest::header::ACCEPT, "application/json")
         .header(XBL_CONTRACT_VERSION_HEADER, XBL_CONTRACT_VERSION)
@@ -183,7 +185,8 @@ pub async fn exchange_xsts(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body =
+        read_bounded_text(&mut response, MAX_RESPONSE_BODY_BYTES, "Xbox XSTS response").await?;
 
     if status == StatusCode::UNAUTHORIZED {
         if let Ok(xsts_error) = serde_json::from_str::<XstsErrorResponse>(&body) {

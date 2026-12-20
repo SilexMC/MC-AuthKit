@@ -107,12 +107,13 @@ impl LoopbackServer {
 async fn accept_callback(listener: &TcpListener, callback_path: &str) -> Result<LoopbackCallback> {
     loop {
         let (mut stream, _) = listener.accept().await?;
-        let request_target = match read_request_target(&mut stream).await? {
-            Some(target) => target,
-            None => {
+        let request_target = match read_request_target(&mut stream).await {
+            Ok(Some(target)) => target,
+            Ok(None) => {
                 write_html_response(&mut stream, "400 Bad Request", HTML_ERROR_BODY).await;
                 continue;
             }
+            Err(_) => continue,
         };
 
         let synthetic_url = format!("http://127.0.0.1{request_target}");

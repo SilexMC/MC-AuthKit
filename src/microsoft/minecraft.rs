@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use crate::account::{Profile, SecretToken, Skin};
 use crate::error::{AuthError, Result};
+use crate::http::{MAX_RESPONSE_BODY_BYTES, read_bounded_text};
 use crate::microsoft::truncate_error_body;
 use crate::microsoft::xbox::XstsToken;
 
@@ -96,7 +97,7 @@ pub async fn exchange_minecraft_token(
         ),
     };
 
-    let response = client
+    let mut response = client
         .post(&url)
         .header(reqwest::header::ACCEPT, "application/json")
         .json(&payload)
@@ -104,7 +105,12 @@ pub async fn exchange_minecraft_token(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body = read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Minecraft login response",
+    )
+    .await?;
     if !status.is_success() {
         return Err(AuthError::UnexpectedStatus {
             status: status.as_u16(),
@@ -138,7 +144,7 @@ pub async fn check_ownership(
     validate_mc_token(minecraft_access_token)?;
 
     let url = join_service_path(minecraft_services_base_url, ENTITLEMENTS_PATH)?;
-    let response = client
+    let mut response = client
         .get(&url)
         .header(reqwest::header::ACCEPT, "application/json")
         .bearer_auth(minecraft_access_token.expose_secret())
@@ -146,7 +152,12 @@ pub async fn check_ownership(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body = read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Minecraft entitlements response",
+    )
+    .await?;
     if !status.is_success() {
         return Err(AuthError::UnexpectedStatus {
             status: status.as_u16(),
@@ -170,7 +181,7 @@ pub async fn fetch_profile(
     validate_mc_token(minecraft_access_token)?;
 
     let url = join_service_path(minecraft_services_base_url, PROFILE_PATH)?;
-    let response = client
+    let mut response = client
         .get(&url)
         .header(reqwest::header::ACCEPT, "application/json")
         .bearer_auth(minecraft_access_token.expose_secret())
@@ -178,7 +189,12 @@ pub async fn fetch_profile(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body = read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Minecraft profile response",
+    )
+    .await?;
 
     if status == StatusCode::NOT_FOUND {
         return Err(AuthError::NoGameOwnership);

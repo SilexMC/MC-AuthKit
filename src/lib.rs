@@ -16,6 +16,9 @@
 pub mod account;
 pub mod error;
 
+#[cfg(any(feature = "microsoft", feature = "yggdrasil"))]
+mod http;
+
 #[cfg(feature = "microsoft")]
 pub mod microsoft;
 

@@ -10,14 +10,14 @@ use uuid::Uuid;
 
 use crate::account::{Profile, SecretToken, YggdrasilAccount};
 use crate::error::{AuthError, Result};
+use crate::http::{
+    MAX_ERROR_BODY_SNIPPET_BYTES, MAX_RESPONSE_BODY_BYTES, read_bounded_text, truncate_utf8,
+};
 use crate::yggdrasil::ali::{discover_metadata, normalize_server_url};
 use crate::yggdrasil::models::{
     AuthenticateRequest, AuthenticateResponse, RefreshRequest, RefreshResponse, SignoutRequest,
     ValidateRequest, YggdrasilAgent, YggdrasilErrorResponse, YggdrasilProfile,
 };
-
-/// Maximum length (in bytes) of non-JSON error body snippets retained in [`AuthError::UnexpectedStatus`].
-const MAX_ERROR_BODY_SNIPPET_BYTES: usize = 512;
 
 /// Result of a Yggdrasil `authenticate` call.
 ///
@@ -183,12 +183,18 @@ impl YggdrasilClient {
             request_user: true,
         };
 
-        let response = self.client.post(url).json(&payload).send().await?;
+        let mut response = self.client.post(url).json(&payload).send().await?;
         if !response.status().is_success() {
             return Err(decode_error_response(response).await);
         }
 
-        let body: AuthenticateResponse = response.json().await?;
+        let raw_body = read_bounded_text(
+            &mut response,
+            MAX_RESPONSE_BODY_BYTES,
+            "Yggdrasil authenticate response",
+        )
+        .await?;
+        let body: AuthenticateResponse = serde_json::from_str(&raw_body)?;
         if let Some(selected) = body.selected_profile {
             let profile = selected.try_into_profile()?;
             return Ok(YggdrasilAuthOutcome::Authenticated(YggdrasilAccount {
@@ -329,12 +335,18 @@ async fn send_refresh(
         request_user: true,
     };
 
-    let response = client.post(url).json(&payload).send().await?;
+    let mut response = client.post(url).json(&payload).send().await?;
     if !response.status().is_success() {
         return Err(decode_error_response(response).await);
     }
 
-    Ok(response.json().await?)
+    let raw_body = read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Yggdrasil refresh response",
+    )
+    .await?;
+    Ok(serde_json::from_str(&raw_body)?)
 }
 
 fn build_endpoint_url(api_url: &str, relative_path: &str) -> Result<Url> {
@@ -347,9 +359,18 @@ fn build_endpoint_url(api_url: &str, relative_path: &str) -> Result<Url> {
     Ok(base.join(relative_path)?)
 }
 
-async fn decode_error_response(response: reqwest::Response) -> AuthError {
+async fn decode_error_response(mut response: reqwest::Response) -> AuthError {
     let status = response.status().as_u16();
-    let body = response.text().await.unwrap_or_default();
+    let body = match read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Yggdrasil error response",
+    )
+    .await
+    {
+        Ok(text) => text,
+        Err(err) => return err,
+    };
 
     if let Ok(err_payload) = serde_json::from_str::<YggdrasilErrorResponse>(&body) {
         return AuthError::Yggdrasil {
@@ -365,17 +386,6 @@ async fn decode_error_response(response: reqwest::Response) -> AuthError {
         status,
         body: truncate_utf8(&body, MAX_ERROR_BODY_SNIPPET_BYTES),
     }
-}
-
-fn truncate_utf8(input: &str, max_bytes: usize) -> String {
-    if input.len() <= max_bytes {
-        return input.to_owned();
-    }
-    let mut end = max_bytes;
-    while end > 0 && !input.is_char_boundary(end) {
-        end -= 1;
-    }
-    format!("{}...", &input[..end])
 }
 
 #[cfg(test)]

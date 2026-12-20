@@ -14,9 +14,7 @@ pub use xbox::{XblToken, XstsToken};
 
 use crate::account::{MicrosoftAccount, Profile, SecretToken};
 use crate::error::{AuthError, Result};
-
-/// Maximum length (in bytes) of non-JSON error body snippets retained in [`AuthError::UnexpectedStatus`].
-const MAX_ERROR_BODY_SNIPPET_BYTES: usize = 512;
+use crate::http::{MAX_ERROR_BODY_SNIPPET_BYTES, truncate_utf8};
 
 /// Prefix applied to the Microsoft access token in the Xbox Live `RpsTicket` field.
 ///
@@ -408,16 +406,5 @@ impl MicrosoftAuth {
 }
 
 pub(crate) fn truncate_error_body(body: &str) -> String {
-    if body.len() <= MAX_ERROR_BODY_SNIPPET_BYTES {
-        return body.to_owned();
-    }
-
-    let mut end = MAX_ERROR_BODY_SNIPPET_BYTES;
-    while !body.is_char_boundary(end) {
-        end -= 1;
-    }
-
-    let mut snippet = body[..end].to_owned();
-    snippet.push_str("...");
-    snippet
+    truncate_utf8(body, MAX_ERROR_BODY_SNIPPET_BYTES)
 }

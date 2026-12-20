@@ -12,6 +12,7 @@ use url::Url;
 
 use crate::account::SecretToken;
 use crate::error::{AuthError, Result};
+use crate::http::{MAX_RESPONSE_BODY_BYTES, read_bounded_text};
 use crate::microsoft::truncate_error_body;
 
 const GRANT_TYPE_DEVICE_CODE: &str = "urn:ietf:params:oauth:grant-type:device_code";
@@ -19,6 +20,7 @@ const GRANT_TYPE_AUTHORIZATION_CODE: &str = "authorization_code";
 const GRANT_TYPE_REFRESH_TOKEN: &str = "refresh_token";
 const DEFAULT_DEVICE_CODE_INTERVAL_SECS: u64 = 5;
 const SLOW_DOWN_INCREMENT_SECS: u64 = 5;
+const FALLBACK_MAX_DEVICE_CODE_LIFETIME_SECS: u64 = 86_400;
 const PKCE_VERIFIER_RANDOM_BYTES: usize = 32;
 const CSRF_STATE_RANDOM_BYTES: usize = 24;
 
@@ -104,7 +106,7 @@ pub async fn request_device_code(
     require_non_empty(client_id, "Azure App client_id")?;
     require_non_empty(scope, "OAuth2 scope")?;
 
-    let response = client
+    let mut response = client
         .post(device_code_url)
         .header(reqwest::header::ACCEPT, "application/json")
         .form(&[("client_id", client_id), ("scope", scope)])
@@ -112,7 +114,12 @@ pub async fn request_device_code(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body = read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Microsoft device code response",
+    )
+    .await?;
     if !status.is_success() {
         return Err(parse_oauth_or_status_error(status, &body));
     }
@@ -142,7 +149,10 @@ pub async fn poll_device_code(
     require_non_empty(client_id, "Azure App client_id")?;
     require_non_empty(prompt.device_code.expose_secret(), "OAuth2 device_code")?;
 
-    let deadline = Instant::now() + Duration::from_secs(prompt.expires_in);
+    let now = Instant::now();
+    let deadline = now
+        .checked_add(Duration::from_secs(prompt.expires_in))
+        .unwrap_or_else(|| now + Duration::from_secs(FALLBACK_MAX_DEVICE_CODE_LIFETIME_SECS));
     let mut interval = Duration::from_secs(prompt.interval);
 
     loop {
@@ -166,7 +176,7 @@ pub async fn poll_device_code(
             sleep(interval).await;
         }
 
-        let response = client
+        let mut response = client
             .post(token_url)
             .header(reqwest::header::ACCEPT, "application/json")
             .form(&[
@@ -178,7 +188,12 @@ pub async fn poll_device_code(
             .await?;
 
         let status = response.status();
-        let body = response.text().await?;
+        let body = read_bounded_text(
+            &mut response,
+            MAX_RESPONSE_BODY_BYTES,
+            "Microsoft device code poll response",
+        )
+        .await?;
         if status.is_success() {
             return parse_token_response(&body);
         }
@@ -187,7 +202,8 @@ pub async fn poll_device_code(
             match oauth_err.error.as_str() {
                 "authorization_pending" => continue,
                 "slow_down" => {
-                    interval += Duration::from_secs(SLOW_DOWN_INCREMENT_SECS);
+                    interval =
+                        interval.saturating_add(Duration::from_secs(SLOW_DOWN_INCREMENT_SECS));
                     continue;
                 }
                 _ => {
@@ -271,7 +287,7 @@ pub async fn exchange_auth_code(
         "PKCE code_verifier",
     )?;
 
-    let response = client
+    let mut response = client
         .post(token_url)
         .header(reqwest::header::ACCEPT, "application/json")
         .form(&[
@@ -286,7 +302,12 @@ pub async fn exchange_auth_code(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body = read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Microsoft OAuth2 token response",
+    )
+    .await?;
     if !status.is_success() {
         return Err(parse_oauth_or_status_error(status, &body));
     }
@@ -306,7 +327,7 @@ pub async fn refresh_oauth_token(
     require_non_empty(scope, "OAuth2 scope")?;
     require_non_empty(refresh_token.expose_secret(), "OAuth2 refresh_token")?;
 
-    let response = client
+    let mut response = client
         .post(token_url)
         .header(reqwest::header::ACCEPT, "application/json")
         .form(&[
@@ -319,7 +340,12 @@ pub async fn refresh_oauth_token(
         .await?;
 
     let status = response.status();
-    let body = response.text().await?;
+    let body = read_bounded_text(
+        &mut response,
+        MAX_RESPONSE_BODY_BYTES,
+        "Microsoft OAuth2 refresh response",
+    )
+    .await?;
     if !status.is_success() {
         return Err(parse_oauth_or_status_error(status, &body));
     }

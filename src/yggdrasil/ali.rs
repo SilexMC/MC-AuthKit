@@ -6,6 +6,9 @@ use serde::{Deserialize, Serialize};
 use url::Url;
 
 use crate::error::{AuthError, Result};
+use crate::http::{
+    MAX_ERROR_BODY_SNIPPET_BYTES, MAX_RESPONSE_BODY_BYTES, read_bounded_bytes, truncate_utf8,
+};
 use crate::yggdrasil::models::YggdrasilErrorResponse;
 
 /// HTTP response header used by authlib-injector to advertise the canonical API root.
@@ -15,10 +18,7 @@ pub const ALI_LOCATION_HEADER: &str = "X-Authlib-Injector-API-Location";
 pub const MAX_ALI_REDIRECTS: usize = 5;
 
 /// Maximum accepted size (in bytes) for an ALI metadata response body (1 MiB).
-pub const MAX_METADATA_BODY_BYTES: usize = 1024 * 1024;
-
-/// Maximum length (in bytes) of non-JSON error body snippets retained in [`AuthError::UnexpectedStatus`].
-const MAX_ERROR_BODY_SNIPPET_BYTES: usize = 512;
+pub const MAX_METADATA_BODY_BYTES: usize = MAX_RESPONSE_BODY_BYTES;
 
 /// Discovered authlib-injector server metadata and launch payload.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -139,7 +139,12 @@ pub async fn discover_metadata(
 
         let status = response.status();
         if !status.is_success() {
-            let body = read_bounded_bytes(&mut response, MAX_METADATA_BODY_BYTES).await?;
+            let body = read_bounded_bytes(
+                &mut response,
+                MAX_METADATA_BODY_BYTES,
+                "ALI metadata response",
+            )
+            .await?;
             let text = String::from_utf8_lossy(&body);
             if let Ok(err_payload) = serde_json::from_str::<YggdrasilErrorResponse>(&text) {
                 return Err(AuthError::Yggdrasil {
@@ -156,7 +161,12 @@ pub async fn discover_metadata(
             });
         }
 
-        let body = read_bounded_bytes(&mut response, MAX_METADATA_BODY_BYTES).await?;
+        let body = read_bounded_bytes(
+            &mut response,
+            MAX_METADATA_BODY_BYTES,
+            "ALI metadata response",
+        )
+        .await?;
         let raw_json = String::from_utf8(body).map_err(|_| {
             AuthError::InvalidInput("ALI metadata response body is not valid UTF-8".to_owned())
         })?;
@@ -175,39 +185,6 @@ pub async fn discover_metadata(
             prefetched_base64,
         });
     }
-}
-
-async fn read_bounded_bytes(response: &mut reqwest::Response, max_bytes: usize) -> Result<Vec<u8>> {
-    if let Some(content_length) = response.content_length()
-        && content_length > max_bytes as u64
-    {
-        return Err(AuthError::InvalidInput(format!(
-            "ALI metadata response exceeds maximum size of {max_bytes} bytes"
-        )));
-    }
-
-    let mut buffer = Vec::new();
-    while let Some(chunk) = response.chunk().await? {
-        if buffer.len().saturating_add(chunk.len()) > max_bytes {
-            return Err(AuthError::InvalidInput(format!(
-                "ALI metadata response exceeds maximum size of {max_bytes} bytes"
-            )));
-        }
-        buffer.extend_from_slice(&chunk);
-    }
-
-    Ok(buffer)
-}
-
-fn truncate_utf8(input: &str, max_bytes: usize) -> String {
-    if input.len() <= max_bytes {
-        return input.to_owned();
-    }
-    let mut end = max_bytes;
-    while end > 0 && !input.is_char_boundary(end) {
-        end -= 1;
-    }
-    format!("{}...", &input[..end])
 }
 
 #[cfg(test)]

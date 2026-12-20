@@ -5,6 +5,7 @@
 - **Unit tests** (`src/**/*.rs`): Pure deterministic logic (UUIDv3 calculation, `RpsTicketPrefix` formatting, `XstsErrorCode` mapping, URL normalization).
 - **API contract tests** (`tests/api_contracts.rs`): Compile-time `Send + Sync + 'static` bounds, `Send` future checks for multi-threaded executors, and `Account::from` conversions across feature gates.
 - **Protocol integration tests** (`tests/microsoft.rs`, `tests/yggdrasil.rs`, `tests/offline.rs`): End-to-end HTTP flows verified against local `wiremock` servers.
+- **Adversarial & boundary tests** (`tests/adversarial.rs`): Malformed/oversized responses, missing optional fields, ALI redirect loops, future cancellation & loopback port release, and secret redaction regressions.
 - **Sanitized JSON fixtures** (`tests/fixtures/`): Representative success and error payloads for Microsoft OAuth2, XBL/XSTS, Minecraft Services, and Yggdrasil/ALI.
 
 ## Deterministic Microsoft Testing via `Endpoints`
