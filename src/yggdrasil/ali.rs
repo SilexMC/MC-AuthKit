@@ -65,6 +65,13 @@ pub fn normalize_server_url(server_url: &str) -> Result<Url> {
 }
 
 /// Encodes raw ALI metadata JSON bytes into standard Base64 without altering the payload.
+///
+/// ```
+/// use mc_authkit::yggdrasil::ali::encode_prefetched_metadata;
+///
+/// let encoded = encode_prefetched_metadata("{}");
+/// assert_eq!(encoded, "e30=");
+/// ```
 #[must_use]
 pub fn encode_prefetched_metadata(raw_json: &str) -> String {
     STANDARD.encode(raw_json.as_bytes())

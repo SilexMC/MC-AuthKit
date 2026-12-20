@@ -9,6 +9,15 @@ readme = "README.md"
 description = "Pure Rust Minecraft authentication library supporting Microsoft (Device Code & Auth Code PKCE), Yggdrasil / authlib-injector, and offline accounts."
 keywords = ["minecraft", "authentication", "yggdrasil", "microsoft", "oauth"]
 categories = ["authentication", "games", "api-bindings"]
+exclude = [
+    ".editorconfig",
+    ".github/",
+    ".gitignore",
+    "AGENTS.md",
+]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [features]
 default = ["microsoft", "yggdrasil", "offline", "rustls-tls"]

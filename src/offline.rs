@@ -27,6 +27,20 @@ pub fn offline_uuid(username: &str) -> Uuid {
 /// Constructs an [`OfflineAccount`] from a player username.
 ///
 /// Returns [`AuthError::InvalidInput`] if `username` is empty or whitespace-only.
+///
+/// ```
+/// use mc_authkit::offline;
+///
+/// # fn main() -> mc_authkit::Result<()> {
+/// let account = offline::authenticate("Steve")?;
+/// assert_eq!(account.username, "Steve");
+/// assert_eq!(
+///     account.uuid.to_string(),
+///     "5627dd98-e6be-3c21-b8a8-e92344183641"
+/// );
+/// # Ok(())
+/// # }
+/// ```
 pub fn authenticate(username: impl Into<String>) -> Result<OfflineAccount> {
     let username = username.into();
     if username.trim().is_empty() {

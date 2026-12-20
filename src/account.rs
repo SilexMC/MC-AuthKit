@@ -9,6 +9,14 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 
 /// A sensitive credential string whose [`fmt::Debug`] representation is redacted
 /// and whose heap buffer is zeroized on drop.
+///
+/// ```
+/// use mc_authkit::SecretToken;
+///
+/// let token = SecretToken::new("super-secret-value");
+/// assert_eq!(format!("{token:?}"), "\"[REDACTED]\"");
+/// assert_eq!(token.expose_secret(), "super-secret-value");
+/// ```
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
 #[serde(transparent)]
 pub struct SecretToken(String);

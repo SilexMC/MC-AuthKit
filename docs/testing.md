@@ -24,4 +24,5 @@ cargo fmt --all -- --check
 cargo clippy -q --all-targets --all-features -- -D warnings
 cargo test -q --all-features
 cargo test -q --no-default-features --features offline
+RUSTDOCFLAGS="-D warnings" cargo doc --all-features --no-deps
 ```

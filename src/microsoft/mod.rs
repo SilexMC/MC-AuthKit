@@ -29,6 +29,16 @@ pub enum RpsTicketPrefix {
 
 impl RpsTicketPrefix {
     /// Formats a raw Microsoft OAuth2 access token for the Xbox Live `RpsTicket` field.
+    ///
+    /// ```
+    /// use mc_authkit::microsoft::RpsTicketPrefix;
+    ///
+    /// assert_eq!(
+    ///     RpsTicketPrefix::Delegated.format_ticket("token"),
+    ///     "d=token"
+    /// );
+    /// assert_eq!(RpsTicketPrefix::None.format_ticket("token"), "token");
+    /// ```
     #[must_use]
     pub fn format_ticket(self, access_token: &str) -> String {
         match self {

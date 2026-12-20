@@ -37,6 +37,17 @@ let account = offline::authenticate("Steve")?;
 assert_eq!(account.username, "Steve");
 ```
 
+## Examples
+
+Run the included examples with `cargo run --example <name>`:
+
+| Example | Required Features | Description |
+| --- | --- | --- |
+| `offline_login` | `offline` | Synchronous offline UUIDv3 account creation |
+| `microsoft_device_code` | `microsoft` | Interactive Microsoft Device Code Flow (`MC_AUTHKIT_CLIENT_ID`) |
+| `microsoft_pkce` | `loopback-server` | Microsoft Auth Code + PKCE with local `127.0.0.1` callback server |
+| `yggdrasil_login` | `yggdrasil` | ALI metadata discovery, Yggdrasil login, profile selection, and validation |
+
 ## Documentation
 
 Developer architecture, protocol specifications, known pitfalls, and implementation status live in [docs/README.md](docs/README.md).

@@ -1,0 +1,87 @@
+name: Verify
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - LICENSE
+      - .editorconfig
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - LICENSE
+      - .editorconfig
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  msrv:
+    name: Rust 1.88 with locked dependencies
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust 1.88.0
+        run: rustup toolchain install 1.88.0 --profile minimal
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+        with:
+          key: msrv-1.88.0
+      - name: Verify MSRV compilation and doctests
+        shell: bash
+        run: |
+          cargo +1.88.0 check --locked --all-targets --all-features
+          cargo +1.88.0 check --locked --no-default-features --features offline
+          cargo +1.88.0 test --locked --doc --all-features
+
+  verify:
+    name: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows MSVC
+            os: windows-2025
+          - platform: Linux GNU
+            os: ubuntu-24.04
+          - platform: macOS Apple Silicon
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust stable
+        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+        with:
+          key: ${{ matrix.platform }}
+      - name: Format and lint
+        shell: bash
+        run: |
+          cargo +stable fmt --all -- --check
+          cargo +stable clippy --locked --all-targets --all-features -- -D warnings
+      - name: Test feature matrix
+        shell: bash
+        run: |
+          cargo +stable test --locked --all-features
+          cargo +stable test --locked --no-default-features --features offline
+          cargo +stable test --locked --no-default-features --features "microsoft,rustls-tls"
+          cargo +stable test --locked --no-default-features --features "yggdrasil,rustls-tls"
+      - name: Verify documentation
+        if: matrix.platform == 'Linux GNU'
+        shell: bash
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: |
+          cargo +stable doc --locked --all-features --no-deps
+          cargo +stable doc --locked --no-default-features --features offline --no-deps
