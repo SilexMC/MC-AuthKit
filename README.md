@@ -37,6 +37,10 @@ let account = offline::authenticate("Steve")?;
 assert_eq!(account.username, "Steve");
 ```
 
+## Documentation
+
+Developer architecture, protocol specifications, known pitfalls, and implementation status live in [docs/README.md](docs/README.md).
+
 ## License
 
 Licensed under the [MIT License](LICENSE).

@@ -58,6 +58,10 @@ Do not force all authentication flows behind a single monolithic `Authenticator:
 - **Licensing & Attribution**:
   - Project license is MIT (`Copyright (c) 2026 SilexMC`).
   - Never copy source verbatim from reference repositories; re-implement cleanly in idiomatic Rust.
+- **Living Documentation Governance (`docs/`)**:
+  - Follow the rules and update triggers in `docs/README.md`.
+  - Code is truth: whenever public APIs, protocol behavior, feature flags, or implementation coverage change, update the owning document under `docs/` (including `docs/status.md`) in the same commit.
+  - Keep technical docs concise (target <= 100 lines per file), state-only (no date-stamped dev diaries), and strictly in English with zero emojis.
 
 ## Verification Commands
 
