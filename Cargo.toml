@@ -32,7 +32,7 @@ native-tls = ["reqwest?/native-tls"]
 loopback-server = ["microsoft", "tokio?/net", "tokio?/io-util"]
 
 [dependencies]
-base64 = { version = "0.22", optional = true }
+base64 = { version = "0.23", optional = true }
 jiff = { version = "0.2", default-features = false, features = ["std", "serde"] }
 md-5 = { version = "0.10", optional = true }
 rand = { version = "0.9", optional = true }
