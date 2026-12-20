@@ -1,0 +1,5 @@
+{
+  "path": "/minecraft/profile",
+  "error": "NOT_FOUND",
+  "errorMessage": "The server has not found anything matching the request URI"
+}

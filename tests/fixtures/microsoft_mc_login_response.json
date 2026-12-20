@@ -1,0 +1,7 @@
+{
+  "username": "00000000-0000-0000-0000-000000000001",
+  "roles": [],
+  "access_token": "sample-minecraft-jwt-access-token",
+  "token_type": "Bearer",
+  "expires_in": 86400
+}

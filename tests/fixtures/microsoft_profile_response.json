@@ -1,0 +1,19 @@
+{
+  "id": "069a79f444e94726a5befca90e38aaf5",
+  "name": "SamplePlayer",
+  "skins": [
+    {
+      "id": "skin-inactive-0001",
+      "state": "INACTIVE",
+      "url": "https://textures.minecraft.net/texture/sample-inactive-skin",
+      "variant": "CLASSIC"
+    },
+    {
+      "id": "skin-active-0002",
+      "state": "ACTIVE",
+      "url": "https://textures.minecraft.net/texture/sample-active-skin",
+      "variant": "SLIM"
+    }
+  ],
+  "capes": []
+}

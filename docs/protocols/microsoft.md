@@ -34,4 +34,6 @@ Reference specification for `src/microsoft/`.
 
 ## Progress Reporting
 
-High-level orchestration emits `MicrosoftAuthStep` milestones so UI callers (such as GPUI) can update progress indicators cleanly while keeping atomic step functions available for custom pipelines.
+High-level orchestration (`MicrosoftAuth::complete_with_oauth_token`) emits `MicrosoftAuthStep` milestones (`AuthenticatingXboxLive` -> `AuthorizingXsts` -> `AuthenticatingMinecraft` -> `FetchingProfile`) via `on_progress: impl FnMut(MicrosoftAuthStep)` so UI callers (such as GPUI) can update progress indicators cleanly while keeping atomic step functions (`exchange_xbl`, `exchange_xsts`, `exchange_minecraft_token`, `check_ownership`, `fetch_profile`) available for custom pipelines.
+
+Optional `/entitlements/mcstore` verification during orchestration is controlled by `MicrosoftAuthConfig::check_ownership` (default `false` so Xbox Game Pass accounts are not falsely rejected before `/minecraft/profile`).

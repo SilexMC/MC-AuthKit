@@ -20,9 +20,9 @@ Legend: `Scaffolded` (types/contracts defined) | `Implemented` (runtime logic co
 | OAuth2 Device Code Flow (stage 1 & polling) | Scaffolded | Models in `src/microsoft/oauth.rs` |
 | OAuth2 Auth Code + PKCE (URL builder & code exchange) | Scaffolded | Models in `src/microsoft/oauth.rs` |
 | OAuth2 refresh token renewal | Scaffolded | Models in `src/microsoft/oauth.rs` |
-| XBL & XSTS token exchange | Scaffolded | Models in `src/microsoft/xbox.rs` |
-| Minecraft Services token, ownership check, profile/skin | Scaffolded | Models in `src/microsoft/minecraft.rs` |
-| Multi-step orchestrator with progress callback | Scaffolded | Step enum in `src/microsoft/mod.rs` |
+| XBL & XSTS token exchange | Tested | `exchange_xbl` (`RpsTicketPrefix`) and `exchange_xsts` (HTTP 401 `XErr` parsing) verified with `wiremock` |
+| Minecraft Services token, ownership check, profile/skin | Tested | `exchange_minecraft_token`, optional `check_ownership`, and `fetch_profile` (active skin + HTTP 404 -> `NoGameOwnership`) verified in `tests/microsoft.rs` |
+| Multi-step orchestrator with progress callback | Tested | `MicrosoftAuth::complete_with_oauth_token` emits `MicrosoftAuthStep` milestones in order |
 | Optional `loopback-server` callback listener | Scaffolded | Gated behind `loopback-server` in `src/microsoft/loopback.rs` |
 
 ## Yggdrasil / authlib-injector (`src/yggdrasil/`)

@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "name": "product_minecraft",
+      "signature": "sample-entitlement-signature-1"
+    },
+    {
+      "name": "game_minecraft",
+      "signature": "sample-entitlement-signature-2"
+    }
+  ],
+  "signature": "sample-response-signature",
+  "keyId": "1"
+}
