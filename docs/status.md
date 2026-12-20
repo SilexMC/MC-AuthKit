@@ -29,8 +29,8 @@ Legend: `Scaffolded` (types/contracts defined) | `Implemented` (runtime logic co
 
 | Capability | Status | Notes |
 | --- | --- | --- |
-| `YggdrasilClient`, `YggdrasilAuthOutcome`, DTOs | Scaffolded | Models in `src/yggdrasil/` |
-| ALI metadata discovery & `X-Authlib-Injector-API-Location` redirect | Scaffolded | `AliServerMetadata` in `src/yggdrasil/ali.rs` |
-| Base64 `prefetched` metadata encoding | Scaffolded | `src/yggdrasil/ali.rs` |
-| `authenticate` / `refresh` / `validate` / `signout` | Scaffolded | `src/yggdrasil/mod.rs` |
-| Two-step multi-profile selection (`PendingProfileSelection`) | Scaffolded | `src/yggdrasil/mod.rs` |
+| `YggdrasilClient`, `YggdrasilAuthOutcome`, DTOs | Tested | Full wire DTOs and redacted `SecretToken` (`ZeroizeOnDrop`) in `src/yggdrasil/` |
+| ALI metadata discovery & `X-Authlib-Injector-API-Location` redirect | Tested | Relative/absolute redirects, hop limit, loop & size guards in `src/yggdrasil/ali.rs` |
+| Base64 `prefetched` metadata encoding | Tested | Raw JSON Base64 encoding verified in `src/yggdrasil/ali.rs` and `tests/yggdrasil.rs` |
+| `authenticate` / `refresh` / `validate` / `signout` | Tested | Covered with `wiremock` and JSON fixtures in `tests/yggdrasil.rs` |
+| Two-step multi-profile selection (`PendingProfileSelection`) | Tested | `PendingProfileSelection::select_profile` verified in `tests/yggdrasil.rs` |

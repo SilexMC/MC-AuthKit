@@ -1,0 +1,12 @@
+{
+  "accessToken": "mock-yggdrasil-refreshed-access-token",
+  "clientToken": "00000000000000000000000000000002",
+  "selectedProfile": {
+    "id": "33333333333333333333333333333333",
+    "name": "ExplorerTwo"
+  },
+  "user": {
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "properties": []
+  }
+}

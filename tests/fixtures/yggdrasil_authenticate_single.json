@@ -1,0 +1,23 @@
+{
+  "accessToken": "mock-yggdrasil-access-token-single",
+  "clientToken": "00000000000000000000000000000001",
+  "selectedProfile": {
+    "id": "11111111111111111111111111111111",
+    "name": "Alex"
+  },
+  "availableProfiles": [
+    {
+      "id": "11111111111111111111111111111111",
+      "name": "Alex"
+    }
+  ],
+  "user": {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "properties": [
+      {
+        "name": "preferredLanguage",
+        "value": "en"
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "error": "ForbiddenOperationException",
+  "errorMessage": "Invalid credentials. Invalid username or password."
+}

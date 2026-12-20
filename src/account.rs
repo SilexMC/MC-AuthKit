@@ -5,9 +5,11 @@ use std::fmt;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
+use zeroize::{Zeroize, ZeroizeOnDrop};
 
-/// A sensitive credential string whose [`fmt::Debug`] representation is redacted.
-#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// A sensitive credential string whose [`fmt::Debug`] representation is redacted
+/// and whose heap buffer is zeroized on drop.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize, Zeroize, ZeroizeOnDrop)]
 #[serde(transparent)]
 pub struct SecretToken(String);
 

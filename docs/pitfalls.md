@@ -24,4 +24,8 @@ Encode the exact raw metadata JSON returned by the canonical ALI API root (witho
 
 ## 6. Secret Leakage Through `Debug` Logs
 
-Never derive `Debug` directly on raw token fields. Always wrap credentials in `SecretToken` so `tracing` or `dbg!` outputs `"[REDACTED]"`.
+Never derive `Debug` directly on raw token or password fields. Always wrap credentials in `SecretToken` (which redacts `Debug` as `"[REDACTED]"` and zeroizes memory on drop via `ZeroizeOnDrop`).
+
+## 7. Omitting `selectedProfile` on Bound Yggdrasil `/authserver/refresh`
+
+Yggdrasil / authlib-injector servers reject `POST /authserver/refresh` with `IllegalArgumentException` if `selectedProfile` is sent for an access token that already has a bound profile. Only include `selectedProfile` when binding an unbound token via `PendingProfileSelection::select_profile`, and omit it during routine `YggdrasilClient::refresh`.

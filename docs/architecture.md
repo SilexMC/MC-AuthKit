@@ -31,6 +31,6 @@
 ## Core Invariants
 
 1. **Memory safety**: `#![forbid(unsafe_code)]` crate-wide; `unwrap`, `expect`, and `panic` are denied by Clippy.
-2. **Secret redaction**: `SecretToken` formats as `"[REDACTED]"` in `Debug` while preserving `Serialize` / `Deserialize` for caller-managed encrypted storage.
+2. **Secret redaction and zeroization**: `SecretToken` formats as `"[REDACTED]"` in `Debug` and zeroizes its buffer on drop (`ZeroizeOnDrop`) while preserving `Serialize` / `Deserialize` for caller-managed encrypted storage.
 3. **Cancellation**: Async flows rely on standard Rust future cancellation (dropping the future cancels polling and pending HTTP requests) rather than forcing a bespoke cancellation token type.
 4. **No hardcoded client ID**: `MicrosoftAuthConfig::new` requires an explicit caller-supplied Azure App `client_id`.

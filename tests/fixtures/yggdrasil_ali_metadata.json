@@ -1,0 +1,15 @@
+{
+  "meta": {
+    "serverName": "Mock Yggdrasil Server",
+    "implementationName": "mock-yggdrasil",
+    "implementationVersion": "1.0.0",
+    "links": {
+      "homepage": "https://example.invalid/"
+    }
+  },
+  "skinDomains": [
+    "example.invalid",
+    ".example.invalid"
+  ],
+  "signaturePublickey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA00000000000000000000\n-----END PUBLIC KEY-----\n"
+}
