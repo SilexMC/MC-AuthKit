@@ -1,0 +1,60 @@
+[package]
+name = "mc-authkit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/SilexMC/MC-AuthKit.git"
+readme = "README.md"
+description = "Pure Rust Minecraft authentication library supporting Microsoft (Device Code & Auth Code PKCE), Yggdrasil / authlib-injector, and offline accounts."
+keywords = ["minecraft", "authentication", "yggdrasil", "microsoft", "oauth"]
+categories = ["authentication", "games", "api-bindings"]
+
+[features]
+default = ["microsoft", "yggdrasil", "offline", "rustls-tls"]
+microsoft = ["dep:reqwest", "dep:base64", "dep:sha2", "dep:rand", "dep:url", "dep:tokio"]
+yggdrasil = ["dep:reqwest", "dep:base64", "dep:url"]
+offline = ["dep:md-5"]
+rustls-tls = ["reqwest?/rustls-tls"]
+native-tls = ["reqwest?/native-tls"]
+loopback-server = ["microsoft", "tokio?/net", "tokio?/io-util"]
+
+[dependencies]
+base64 = { version = "0.22", optional = true }
+chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+md-5 = { version = "0.10", optional = true }
+rand = { version = "0.9", optional = true }
+reqwest = { version = "0.12", default-features = false, features = ["json"], optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "0.10", optional = true }
+thiserror = "2"
+tokio = { version = "1", default-features = false, features = ["time"], optional = true }
+url = { version = "2", features = ["serde"], optional = true }
+uuid = { version = "1", features = ["serde", "v3", "v4"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+wiremock = "0.6"
+
+[[example]]
+name = "offline_login"
+required-features = ["offline"]
+
+[[example]]
+name = "microsoft_device_code"
+required-features = ["microsoft"]
+
+[[example]]
+name = "yggdrasil_login"
+required-features = ["yggdrasil"]
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+missing_docs = "warn"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
