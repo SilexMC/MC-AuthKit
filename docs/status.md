@@ -17,13 +17,13 @@ Legend: `Scaffolded` (types/contracts defined) | `Implemented` (runtime logic co
 | --- | --- | --- |
 | Config, `RpsTicketPrefix`, `Endpoints`, `MicrosoftAuthStep` | Tested | Types and prefix formatting verified in `tests/microsoft.rs` |
 | `XstsErrorCode` (`XErr`) mapping | Tested | `2148916233`, `2148916235`, `2148916236/237`, `2148916238` |
-| OAuth2 Device Code Flow (stage 1 & polling) | Scaffolded | Models in `src/microsoft/oauth.rs` |
-| OAuth2 Auth Code + PKCE (URL builder & code exchange) | Scaffolded | Models in `src/microsoft/oauth.rs` |
-| OAuth2 refresh token renewal | Scaffolded | Models in `src/microsoft/oauth.rs` |
+| OAuth2 Device Code Flow (stage 1 & polling) | Tested | `request_device_code` and `poll_device_code` (`authorization_pending`, `slow_down`, `expired_token`, `access_denied`, drop cancellation) verified with `wiremock` |
+| OAuth2 Auth Code + PKCE (URL builder & code exchange) | Tested | `build_auth_code_challenge` (`S256`) and `exchange_auth_code` (`CsrfStateMismatch` guard) verified with `wiremock` |
+| OAuth2 refresh token renewal | Tested | `refresh_oauth_token` and `MicrosoftAuth::refresh_account` (including refresh token retention) verified with `wiremock` |
 | XBL & XSTS token exchange | Tested | `exchange_xbl` (`RpsTicketPrefix`) and `exchange_xsts` (HTTP 401 `XErr` parsing) verified with `wiremock` |
 | Minecraft Services token, ownership check, profile/skin | Tested | `exchange_minecraft_token`, optional `check_ownership`, and `fetch_profile` (active skin + HTTP 404 -> `NoGameOwnership`) verified in `tests/microsoft.rs` |
-| Multi-step orchestrator with progress callback | Tested | `MicrosoftAuth::complete_with_oauth_token` emits `MicrosoftAuthStep` milestones in order |
-| Optional `loopback-server` callback listener | Scaffolded | Gated behind `loopback-server` in `src/microsoft/loopback.rs` |
+| Multi-step orchestrator with progress callback | Tested | `MicrosoftAuth::complete_with_oauth_token` and `refresh_account` emit `MicrosoftAuthStep` milestones in order |
+| Optional `loopback-server` callback listener | Tested | `LoopbackServer` (`127.0.0.1`, timeout, `/favicon.ico` ignore, OAuth error handling, immediate close) verified in `tests/microsoft.rs` |
 
 ## Yggdrasil / authlib-injector (`src/yggdrasil/`)
 

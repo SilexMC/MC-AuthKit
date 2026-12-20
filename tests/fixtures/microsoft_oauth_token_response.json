@@ -1,0 +1,7 @@
+{
+  "token_type": "Bearer",
+  "scope": "XboxLive.signin offline_access",
+  "expires_in": 3600,
+  "access_token": "sample-ms-oauth-access-token",
+  "refresh_token": "sample-ms-oauth-refresh-token"
+}

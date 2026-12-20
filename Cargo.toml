@@ -35,7 +35,7 @@ uuid = { version = "1", features = ["serde", "v3", "v4"] }
 zeroize = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "test-util"] }
 wiremock = "0.6"
 
 [[example]]
@@ -45,6 +45,10 @@ required-features = ["offline"]
 [[example]]
 name = "microsoft_device_code"
 required-features = ["microsoft"]
+
+[[example]]
+name = "microsoft_pkce"
+required-features = ["loopback-server"]
 
 [[example]]
 name = "yggdrasil_login"

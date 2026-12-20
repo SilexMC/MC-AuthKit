@@ -9,7 +9,7 @@ pub mod xbox;
 use crate::account::{MicrosoftAccount, Profile, SecretToken};
 use crate::error::{AuthError, Result};
 use crate::microsoft::minecraft::MinecraftAccessToken;
-use crate::microsoft::oauth::MicrosoftOAuthToken;
+use crate::microsoft::oauth::{AuthCodeChallenge, DeviceCodePrompt, MicrosoftOAuthToken};
 use crate::microsoft::xbox::{XblToken, XstsToken};
 
 /// Maximum length (in bytes) of non-JSON error body snippets retained in [`AuthError::UnexpectedStatus`].
@@ -177,6 +177,120 @@ impl MicrosoftAuth {
     #[must_use]
     pub fn config(&self) -> &MicrosoftAuthConfig {
         &self.config
+    }
+
+    /// Stage 1 of the OAuth2 Device Code Flow: requests a user code and verification URI.
+    pub async fn request_device_code(&self) -> Result<DeviceCodePrompt> {
+        oauth::request_device_code(
+            &self.client,
+            &self.config.endpoints.device_code_url,
+            &self.config.client_id,
+            &self.config.scope,
+        )
+        .await
+    }
+
+    /// Stage 2 of the OAuth2 Device Code Flow: polls Microsoft until authorization succeeds or fails.
+    ///
+    /// Dropping the returned future cancels polling cleanly.
+    pub async fn poll_device_code(&self, prompt: &DeviceCodePrompt) -> Result<MicrosoftOAuthToken> {
+        oauth::poll_device_code(
+            &self.client,
+            &self.config.endpoints.token_url,
+            &self.config.client_id,
+            prompt,
+        )
+        .await
+    }
+
+    /// Stage 1 of the OAuth2 Authorization Code + PKCE Flow (`S256`) using `config.redirect_uri`.
+    pub fn build_auth_code_challenge(&self) -> Result<AuthCodeChallenge> {
+        let redirect_uri = self.config.redirect_uri.as_deref().ok_or_else(|| {
+            AuthError::InvalidInput(
+                "MicrosoftAuthConfig::redirect_uri must be set for Authorization Code + PKCE"
+                    .to_owned(),
+            )
+        })?;
+        self.build_auth_code_challenge_with_redirect_uri(redirect_uri)
+    }
+
+    /// Stage 1 of the OAuth2 Authorization Code + PKCE Flow (`S256`) with an explicit `redirect_uri`.
+    ///
+    /// Useful when pairing with `loopback::LoopbackServer` (behind the `loopback-server` feature)
+    /// bound to an ephemeral port.
+    pub fn build_auth_code_challenge_with_redirect_uri(
+        &self,
+        redirect_uri: &str,
+    ) -> Result<AuthCodeChallenge> {
+        oauth::build_auth_code_challenge(
+            &self.config.endpoints.authorize_url,
+            &self.config.client_id,
+            redirect_uri,
+            &self.config.scope,
+        )
+    }
+
+    /// Stage 2 of the OAuth2 Authorization Code + PKCE Flow.
+    ///
+    /// Validates `returned_state` against `challenge.csrf_state` (returning
+    /// [`AuthError::CsrfStateMismatch`] on mismatch) and exchanges the authorization code
+    /// for a [`MicrosoftOAuthToken`].
+    pub async fn exchange_auth_code(
+        &self,
+        challenge: &AuthCodeChallenge,
+        code: &str,
+        returned_state: &str,
+    ) -> Result<MicrosoftOAuthToken> {
+        oauth::exchange_auth_code(
+            &self.client,
+            &self.config.endpoints.token_url,
+            &self.config.client_id,
+            &self.config.scope,
+            challenge,
+            code,
+            returned_state,
+        )
+        .await
+    }
+
+    /// Exchanges a Microsoft OAuth2 refresh token for a fresh [`MicrosoftOAuthToken`].
+    pub async fn refresh_oauth_token(
+        &self,
+        refresh_token: &SecretToken,
+    ) -> Result<MicrosoftOAuthToken> {
+        oauth::refresh_oauth_token(
+            &self.client,
+            &self.config.endpoints.token_url,
+            &self.config.client_id,
+            &self.config.scope,
+            refresh_token,
+        )
+        .await
+    }
+
+    /// Silently renews an existing [`MicrosoftAccount`] using its stored OAuth2 refresh token,
+    /// then runs the four-hop Xbox Live -> XSTS -> Minecraft -> Profile chain.
+    ///
+    /// If Microsoft does not return a rotated refresh token, the previous refresh token is retained.
+    pub async fn refresh_account(
+        &self,
+        account: &MicrosoftAccount,
+        mut on_progress: impl FnMut(MicrosoftAuthStep),
+    ) -> Result<MicrosoftAccount> {
+        let refresh_token = account.refresh_token.as_ref().ok_or_else(|| {
+            AuthError::InvalidInput(
+                "MicrosoftAccount does not contain a refresh_token for silent renewal".to_owned(),
+            )
+        })?;
+
+        on_progress(MicrosoftAuthStep::ExchangingOAuthToken);
+        let mut oauth_token = self.refresh_oauth_token(refresh_token).await?;
+        if oauth_token.refresh_token.is_none() {
+            oauth_token.refresh_token = Some(refresh_token.clone());
+        }
+
+        self.complete_with_oauth_token(&oauth_token, on_progress)
+            .await
     }
 
     /// Exchanges a Microsoft OAuth2 access token for an Xbox Live (`XBL`) user token.

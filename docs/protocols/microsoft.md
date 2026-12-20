@@ -14,6 +14,7 @@ Reference specification for `src/microsoft/`.
    - Optional `loopback-server` feature (`loopback.rs`) binds `127.0.0.1` to capture `code` and `state`.
 3. **Refresh Flow**:
    - `POST` to `Endpoints::token_url` with `grant_type=refresh_token` and `refresh_token`.
+   - `MicrosoftAuth::refresh_account` renews the OAuth2 token (preserving the existing refresh token if Microsoft does not rotate it) and runs the four-hop exchange.
 
 ## Four-Hop Token Exchange
 

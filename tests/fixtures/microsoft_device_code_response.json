@@ -1,0 +1,8 @@
+{
+  "user_code": "ABCD-1234",
+  "device_code": "sample-opaque-device-code-value",
+  "verification_uri": "https://www.microsoft.com/link",
+  "expires_in": 900,
+  "interval": 1,
+  "message": "To sign in, use a web browser to open https://www.microsoft.com/link and enter the code ABCD-1234."
+}
