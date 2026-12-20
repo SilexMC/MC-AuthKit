@@ -1,7 +1,7 @@
 //! Yggdrasil and authlib-injector (ALI) authentication client.
 
 pub mod ali;
-pub mod models;
+mod models;
 
 pub use ali::AliServerMetadata;
 

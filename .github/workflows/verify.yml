@@ -7,12 +7,14 @@ on:
     paths-ignore:
       - '**.md'
       - 'docs/**'
+      - '.vscode/**'
       - LICENSE
       - .editorconfig
   pull_request:
     paths-ignore:
       - '**.md'
       - 'docs/**'
+      - '.vscode/**'
       - LICENSE
       - .editorconfig
 
@@ -27,6 +29,7 @@ jobs:
   msrv:
     name: Rust 1.88 with locked dependencies
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -56,6 +59,7 @@ jobs:
           - platform: macOS Apple Silicon
             os: macos-15
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -73,11 +77,13 @@ jobs:
       - name: Test feature matrix
         shell: bash
         run: |
+          cargo +stable check --locked --no-default-features
           cargo +stable test --locked --all-features
           cargo +stable test --locked --no-default-features --features offline
           cargo +stable test --locked --no-default-features --features "microsoft,rustls-tls"
+          cargo +stable test --locked --no-default-features --features "microsoft,native-tls"
           cargo +stable test --locked --no-default-features --features "yggdrasil,rustls-tls"
-      - name: Verify documentation
+      - name: Verify documentation and packaging
         if: matrix.platform == 'Linux GNU'
         shell: bash
         env:
@@ -85,3 +91,4 @@ jobs:
         run: |
           cargo +stable doc --locked --all-features --no-deps
           cargo +stable doc --locked --no-default-features --features offline --no-deps
+          cargo +stable publish --dry-run --locked

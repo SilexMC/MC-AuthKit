@@ -1,4 +1,4 @@
-//! Wire-level JSON request and response DTOs for Yggdrasil endpoints.
+//! Internal wire-level JSON request and response DTOs for Yggdrasil endpoints.
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -8,11 +8,11 @@ use crate::error::{AuthError, Result};
 
 /// Agent descriptor sent in Yggdrasil `/authserver/authenticate` requests.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct YggdrasilAgent {
+pub(crate) struct YggdrasilAgent {
     /// Game name (standard value: `"Minecraft"`).
-    pub name: String,
+    pub(crate) name: String,
     /// Protocol version (standard value: `1`).
-    pub version: u8,
+    pub(crate) version: u8,
 }
 
 impl Default for YggdrasilAgent {
@@ -26,17 +26,17 @@ impl Default for YggdrasilAgent {
 
 /// Wire representation of a Minecraft player profile in Yggdrasil payloads.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct YggdrasilProfile {
+pub(crate) struct YggdrasilProfile {
     /// Player UUID string (typically 32-character hex without hyphens).
-    pub id: String,
+    pub(crate) id: String,
     /// Player in-game username.
-    pub name: String,
+    pub(crate) name: String,
 }
 
 impl YggdrasilProfile {
     /// Converts a domain [`Profile`] into a wire-format [`YggdrasilProfile`].
     #[must_use]
-    pub fn from_profile(profile: &Profile) -> Self {
+    pub(crate) fn from_profile(profile: &Profile) -> Self {
         Self {
             id: profile.id.simple().to_string(),
             name: profile.name.clone(),
@@ -44,7 +44,7 @@ impl YggdrasilProfile {
     }
 
     /// Parses this wire profile into a unified [`Profile`].
-    pub fn try_into_profile(self) -> Result<Profile> {
+    pub(crate) fn try_into_profile(self) -> Result<Profile> {
         let id = Uuid::parse_str(&self.id).map_err(|err| {
             AuthError::InvalidInput(format!(
                 "invalid Yggdrasil profile UUID '{}': {err}",
@@ -59,117 +59,167 @@ impl YggdrasilProfile {
     }
 }
 
-/// Optional user property returned when `requestUser` is enabled.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct YggdrasilUserProperty {
-    /// Property key (for example, `"preferredLanguage"`).
-    pub name: String,
-    /// Property value.
-    pub value: String,
-}
-
-/// User metadata returned when `requestUser` is enabled.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct YggdrasilUser {
-    /// Account user identifier.
-    pub id: String,
-    /// Associated account properties.
-    #[serde(default)]
-    pub properties: Vec<YggdrasilUserProperty>,
-}
-
 /// Request payload for `POST /authserver/authenticate`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct AuthenticateRequest {
+pub(crate) struct AuthenticateRequest {
     /// Client agent metadata.
-    pub agent: YggdrasilAgent,
+    pub(crate) agent: YggdrasilAgent,
     /// Account username or email address.
-    pub username: String,
+    pub(crate) username: String,
     /// Account password (redacted in `Debug` and zeroized on drop).
-    pub password: SecretToken,
+    pub(crate) password: SecretToken,
     /// Optional client token to associate with the issued session.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub client_token: Option<String>,
+    pub(crate) client_token: Option<String>,
     /// Whether to include the `user` object in the response.
-    pub request_user: bool,
+    pub(crate) request_user: bool,
 }
 
 /// Response payload for `POST /authserver/authenticate`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct AuthenticateResponse {
+pub(crate) struct AuthenticateResponse {
     /// Issued Yggdrasil access token.
-    pub access_token: SecretToken,
+    pub(crate) access_token: SecretToken,
     /// Client token associated with the session.
-    pub client_token: String,
+    pub(crate) client_token: String,
     /// Selected game profile, if the server bound one automatically.
-    pub selected_profile: Option<YggdrasilProfile>,
+    pub(crate) selected_profile: Option<YggdrasilProfile>,
     /// Profiles available for selection on this account.
     #[serde(default)]
-    pub available_profiles: Vec<YggdrasilProfile>,
-    /// Optional account metadata when `requestUser` was true.
-    pub user: Option<YggdrasilUser>,
+    pub(crate) available_profiles: Vec<YggdrasilProfile>,
 }
 
 /// Request payload for `POST /authserver/refresh`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RefreshRequest {
+pub(crate) struct RefreshRequest {
     /// Current Yggdrasil access token.
-    pub access_token: SecretToken,
+    pub(crate) access_token: SecretToken,
     /// Client token bound to the access token.
-    pub client_token: String,
+    pub(crate) client_token: String,
     /// Target profile to bind (only set when binding an unbound token).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub selected_profile: Option<YggdrasilProfile>,
+    pub(crate) selected_profile: Option<YggdrasilProfile>,
     /// Whether to include the `user` object in the response.
-    pub request_user: bool,
+    pub(crate) request_user: bool,
 }
 
 /// Response payload for `POST /authserver/refresh`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RefreshResponse {
+pub(crate) struct RefreshResponse {
     /// Newly issued Yggdrasil access token.
-    pub access_token: SecretToken,
+    pub(crate) access_token: SecretToken,
     /// Client token bound to the renewed session.
-    pub client_token: String,
+    pub(crate) client_token: String,
     /// Selected game profile bound to the renewed token.
-    pub selected_profile: Option<YggdrasilProfile>,
-    /// Optional account metadata when `requestUser` was true.
-    pub user: Option<YggdrasilUser>,
+    pub(crate) selected_profile: Option<YggdrasilProfile>,
 }
 
 /// Request payload for `POST /authserver/validate`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct ValidateRequest {
+pub(crate) struct ValidateRequest {
     /// Access token to verify.
-    pub access_token: SecretToken,
+    pub(crate) access_token: SecretToken,
     /// Optional client token to verify alongside the access token.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub client_token: Option<String>,
+    pub(crate) client_token: Option<String>,
 }
 
 /// Request payload for `POST /authserver/signout`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct SignoutRequest {
+pub(crate) struct SignoutRequest {
     /// Account username or email address.
-    pub username: String,
+    pub(crate) username: String,
     /// Account password (redacted in `Debug` and zeroized on drop).
-    pub password: SecretToken,
+    pub(crate) password: SecretToken,
 }
 
 /// Wire representation of a Yggdrasil error response body.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct YggdrasilErrorResponse {
+pub(crate) struct YggdrasilErrorResponse {
     /// Short error identifier.
-    pub error: String,
+    pub(crate) error: String,
     /// Human-readable error message.
-    pub error_message: Option<String>,
+    pub(crate) error_message: Option<String>,
     /// Optional underlying cause string.
-    pub cause: Option<String>,
+    pub(crate) cause: Option<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_redacted<T: std::fmt::Debug>(value: &T, raw_secret: &str, label: &str) {
+        let rendered = format!("{value:?}");
+        assert!(
+            !rendered.contains(raw_secret),
+            "{label} leaked raw secret in Debug output: {rendered}"
+        );
+        assert!(
+            rendered.contains("[REDACTED]"),
+            "{label} missing [REDACTED] marker in Debug output: {rendered}"
+        );
+    }
+
+    #[test]
+    fn default_agent_matches_minecraft_protocol() {
+        let agent = YggdrasilAgent::default();
+        assert_eq!(agent.name, "Minecraft");
+        assert_eq!(agent.version, 1);
+    }
+
+    #[test]
+    fn wire_dtos_redact_secrets_in_debug() {
+        let raw_secret = "SUPER_SECRET_YGGDRASIL_WIRE_TOKEN_987654";
+
+        let auth_req = AuthenticateRequest {
+            agent: YggdrasilAgent::default(),
+            username: "user@example.invalid".to_owned(),
+            password: SecretToken::new(raw_secret),
+            client_token: None,
+            request_user: true,
+        };
+        assert_redacted(&auth_req, raw_secret, "AuthenticateRequest");
+
+        let auth_resp = AuthenticateResponse {
+            access_token: SecretToken::new(raw_secret),
+            client_token: "client-1".to_owned(),
+            selected_profile: None,
+            available_profiles: Vec::new(),
+        };
+        assert_redacted(&auth_resp, raw_secret, "AuthenticateResponse");
+
+        let refresh_req = RefreshRequest {
+            access_token: SecretToken::new(raw_secret),
+            client_token: "client-1".to_owned(),
+            selected_profile: None,
+            request_user: true,
+        };
+        assert_redacted(&refresh_req, raw_secret, "RefreshRequest");
+
+        let refresh_resp = RefreshResponse {
+            access_token: SecretToken::new(raw_secret),
+            client_token: "client-1".to_owned(),
+            selected_profile: None,
+        };
+        assert_redacted(&refresh_resp, raw_secret, "RefreshResponse");
+
+        let validate_req = ValidateRequest {
+            access_token: SecretToken::new(raw_secret),
+            client_token: None,
+        };
+        assert_redacted(&validate_req, raw_secret, "ValidateRequest");
+
+        let signout_req = SignoutRequest {
+            username: "user@example.invalid".to_owned(),
+            password: SecretToken::new(raw_secret),
+        };
+        assert_redacted(&signout_req, raw_secret, "SignoutRequest");
+    }
 }

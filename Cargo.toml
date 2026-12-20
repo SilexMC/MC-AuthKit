@@ -1,6 +1,6 @@
 [package]
 name = "mc-authkit"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT"
@@ -13,11 +13,14 @@ exclude = [
     ".editorconfig",
     ".github/",
     ".gitignore",
+    ".vscode/",
     "AGENTS.md",
+    "docs/",
 ]
 
 [package.metadata.docs.rs]
 all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
 default = ["microsoft", "yggdrasil", "offline", "rustls-tls"]
@@ -67,6 +70,7 @@ required-features = ["yggdrasil"]
 unsafe_code = "forbid"
 unreachable_pub = "warn"
 missing_docs = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)'] }
 
 [lints.clippy]
 unwrap_used = "deny"

@@ -29,7 +29,7 @@ Legend: `Scaffolded` (types/contracts defined) | `Implemented` (runtime logic co
 
 | Capability | Status | Notes |
 | --- | --- | --- |
-| `YggdrasilClient`, `YggdrasilAuthOutcome`, DTOs | Tested | Full wire DTOs and redacted `SecretToken` (`ZeroizeOnDrop`) in `src/yggdrasil/` |
+| `YggdrasilClient`, `YggdrasilAuthOutcome`, internal wire DTOs | Tested | Internal wire DTOs and redacted `SecretToken` (`ZeroizeOnDrop`) in `src/yggdrasil/` |
 | ALI metadata discovery & `X-Authlib-Injector-API-Location` redirect | Tested | Relative/absolute redirects, hop limit, loop & size guards in `src/yggdrasil/ali.rs` |
 | Base64 `prefetched` metadata encoding | Tested | Raw JSON Base64 encoding verified in `src/yggdrasil/ali.rs` and `tests/yggdrasil.rs` |
 | `authenticate` / `refresh` / `validate` / `signout` | Tested | Covered with `wiremock` and JSON fixtures in `tests/yggdrasil.rs` |

@@ -16,8 +16,8 @@
 | `src/account.rs` | `Account`, `OfflineAccount`, `MicrosoftAccount`, `YggdrasilAccount`, `Profile`, `Skin`, redacted `SecretToken` |
 | `src/error.rs` | Layered `AuthError` (`thiserror`) and `XstsErrorCode` mapping |
 | `src/offline.rs` | Pure synchronous Mojang UUIDv3 computation (`offline_uuid`, `authenticate`) |
-| `src/microsoft/` | `MicrosoftAuth`, `MicrosoftAuthConfig`, `RpsTicketPrefix`, `Endpoints`, `MicrosoftAuthStep`, re-exported flow tokens/challenge types, `oauth`, `xbox`, `minecraft`, optional `loopback` |
-| `src/yggdrasil/` | `YggdrasilClient`, `YggdrasilAuthOutcome`, `PendingProfileSelection`, `AliServerMetadata`, `ali`, `models` |
+| `src/microsoft/` | `MicrosoftAuth`, `config` (re-exported `MicrosoftAuthConfig`, `RpsTicketPrefix`, `Endpoints`, `MicrosoftAuthStep`), re-exported flow tokens/challenge types, `oauth`, `xbox`, `minecraft`, optional `loopback` |
+| `src/yggdrasil/` | `YggdrasilClient`, `YggdrasilAuthOutcome`, `PendingProfileSelection`, `AliServerMetadata`, `ali`, internal wire `models` |
 
 ## Feature Matrix
 

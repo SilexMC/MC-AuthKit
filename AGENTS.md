@@ -30,7 +30,8 @@ Do not force all authentication flows behind a single monolithic `Authenticator:
 - `src/error.rs`: Layered `AuthError` (`thiserror`) and strongly typed `XstsErrorCode` mapping.
 - `src/offline.rs`: Pure synchronous Mojang `OfflinePlayer:<name>` UUIDv3 computation.
 - `src/microsoft/`:
-  - `mod.rs`: `MicrosoftAuth` entry point, `MicrosoftAuthConfig` (caller-supplied Azure App `client_id`, `RpsTicketPrefix`, injectable `Endpoints`), and `MicrosoftAuthStep` progress events.
+  - `mod.rs`: `MicrosoftAuth` entry point and public re-exports.
+  - `config.rs`: `MicrosoftAuthConfig` (caller-supplied Azure App `client_id`, `RpsTicketPrefix`, injectable `Endpoints`) and `MicrosoftAuthStep` progress events.
   - `oauth.rs`: Device Code Flow, Auth Code + PKCE challenge/exchange, and refresh token renewal.
   - `xbox.rs`: Xbox Live (`d=` prefix handling for custom Azure Apps) and XSTS token exchange with typed `XErr` parsing.
   - `minecraft.rs`: Minecraft services token exchange, game ownership check, and profile/skin retrieval.
@@ -38,7 +39,7 @@ Do not force all authentication flows behind a single monolithic `Authenticator:
 - `src/yggdrasil/`:
   - `mod.rs`: `YggdrasilClient`, `authenticate` / `refresh` / `validate` / `signout`, and two-step profile selection (`YggdrasilAuthOutcome`).
   - `ali.rs`: authlib-injector ALI metadata discovery (`X-Authlib-Injector-API-Location` redirect handling) and Base64 `prefetched` metadata encoding.
-  - `models.rs`: Yggdrasil protocol request/response DTOs.
+  - `models.rs`: Internal Yggdrasil protocol request/response DTOs.
 
 ## Engineering Standards
 

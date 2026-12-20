@@ -1,0 +1,26 @@
+name: Feature Request
+description: Propose a new capability or protocol improvement for mc-authkit
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: Describe what you are trying to build and what is currently missing or awkward.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or Behavior
+      description: Sketch the desired API, feature flag, or protocol behavior.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Mention any workarounds or alternative designs you considered.

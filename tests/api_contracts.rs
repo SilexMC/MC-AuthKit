@@ -36,31 +36,49 @@ fn account_from_conversions_work_for_all_variants() {
     };
     let account: Account = offline.clone().into();
     assert_eq!(account, Account::Offline(offline));
+    assert!(account.is_offline());
+    assert!(account.profile().is_none());
+    assert!(account.access_token().is_none());
 
     let profile = Profile {
         id: offline_id,
         name: "Alex".to_owned(),
         skin: None,
     };
+    let now = mc_authkit::jiff::Timestamp::now();
+    let expires_at = now
+        .checked_add(mc_authkit::jiff::SignedDuration::from_secs(300))
+        .unwrap_or(now);
     let microsoft = MicrosoftAccount {
         profile: profile.clone(),
         access_token: SecretToken::new("ms-token"),
         refresh_token: Some(SecretToken::new("ms-refresh")),
-        expires_at: mc_authkit::jiff::Timestamp::now(),
+        expires_at,
         xuid: Some("12345".to_owned()),
     };
+    assert!(!microsoft.is_expired_at(now));
+    assert!(!microsoft.expires_within_at(now, std::time::Duration::from_secs(60)));
+    assert!(microsoft.expires_within_at(now, std::time::Duration::from_secs(300)));
+    assert!(microsoft.expires_within_at(now, std::time::Duration::MAX));
+    assert!(microsoft.is_expired_at(expires_at));
     let account: Account = microsoft.clone().into();
     assert_eq!(account, Account::Microsoft(microsoft));
+    assert!(!account.is_offline());
+    assert_eq!(account.profile(), Some(&profile));
+    assert!(account.access_token().is_some());
 
     let yggdrasil = YggdrasilAccount {
         api_url: "https://example.com/api/yggdrasil".to_owned(),
-        profile,
+        profile: profile.clone(),
         access_token: SecretToken::new("ygg-token"),
         client_token: "client-token".to_owned(),
         prefetched_metadata: None,
     };
     let account: Account = yggdrasil.clone().into();
     assert_eq!(account, Account::Yggdrasil(yggdrasil));
+    assert!(!account.is_offline());
+    assert_eq!(account.profile(), Some(&profile));
+    assert!(account.access_token().is_some());
 }
 
 #[cfg(feature = "microsoft")]

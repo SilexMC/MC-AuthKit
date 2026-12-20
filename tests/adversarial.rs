@@ -1082,10 +1082,6 @@ fn secret_redaction_regression_across_all_types_and_errors() {
     #[cfg(feature = "yggdrasil")]
     {
         use mc_authkit::yggdrasil::PendingProfileSelection;
-        use mc_authkit::yggdrasil::models::{
-            AuthenticateRequest, AuthenticateResponse, RefreshRequest, RefreshResponse,
-            SignoutRequest, ValidateRequest, YggdrasilAgent,
-        };
 
         let pending = PendingProfileSelection {
             api_url: "https://example.invalid".to_owned(),
@@ -1095,52 +1091,6 @@ fn secret_redaction_regression_across_all_types_and_errors() {
             prefetched_metadata: None,
         };
         assert_redacted(&pending, raw_secret, "PendingProfileSelection");
-
-        let auth_req = AuthenticateRequest {
-            agent: YggdrasilAgent::default(),
-            username: "user@example.invalid".to_owned(),
-            password: SecretToken::new(raw_secret),
-            client_token: None,
-            request_user: true,
-        };
-        assert_redacted(&auth_req, raw_secret, "AuthenticateRequest");
-
-        let auth_resp = AuthenticateResponse {
-            access_token: SecretToken::new(raw_secret),
-            client_token: "client-1".to_owned(),
-            selected_profile: None,
-            available_profiles: Vec::new(),
-            user: None,
-        };
-        assert_redacted(&auth_resp, raw_secret, "AuthenticateResponse");
-
-        let refresh_req = RefreshRequest {
-            access_token: SecretToken::new(raw_secret),
-            client_token: "client-1".to_owned(),
-            selected_profile: None,
-            request_user: true,
-        };
-        assert_redacted(&refresh_req, raw_secret, "RefreshRequest");
-
-        let refresh_resp = RefreshResponse {
-            access_token: SecretToken::new(raw_secret),
-            client_token: "client-1".to_owned(),
-            selected_profile: None,
-            user: None,
-        };
-        assert_redacted(&refresh_resp, raw_secret, "RefreshResponse");
-
-        let validate_req = ValidateRequest {
-            access_token: SecretToken::new(raw_secret),
-            client_token: None,
-        };
-        assert_redacted(&validate_req, raw_secret, "ValidateRequest");
-
-        let signout_req = SignoutRequest {
-            username: "user@example.invalid".to_owned(),
-            password: SecretToken::new(raw_secret),
-        };
-        assert_redacted(&signout_req, raw_secret, "SignoutRequest");
     }
 
     // Verify AuthError Display & Debug formatting does not expose any secret.

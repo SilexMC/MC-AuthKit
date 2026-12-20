@@ -1,0 +1,64 @@
+name: Bug Report
+description: Report a bug or protocol issue in mc-authkit
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please redact all OAuth tokens, refresh tokens, Xbox/XSTS tokens, Minecraft access tokens, and Yggdrasil credentials before submitting. For security vulnerabilities, use GitHub Security Advisories instead of a public issue.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise summary of what went wrong and what you expected.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: flow
+    attributes:
+      label: Affected Authentication Flow
+      options:
+        - Microsoft (Device Code)
+        - Microsoft (Auth Code + PKCE)
+        - Microsoft (Refresh)
+        - Loopback Server
+        - Yggdrasil / authlib-injector
+        - Offline
+        - Serialization / Account Model
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Crate Version and Feature Flags
+      placeholder: "mc-authkit 1.0.0, features: default / loopback-server"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Rust Version and OS
+      placeholder: "rustc 1.88.0, Windows 11 / Ubuntu 24.04 / macOS 15"
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps or Minimal Example
+      description: Provide code or steps that reproduce the issue.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted Error Output or Logs
+      description: Paste sanitized error values or trace output with all secrets removed.
+      render: text

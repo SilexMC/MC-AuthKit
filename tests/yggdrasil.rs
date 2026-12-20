@@ -5,7 +5,6 @@
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
 use mc_authkit::yggdrasil::ali::{ALI_LOCATION_HEADER, MAX_METADATA_BODY_BYTES, discover_metadata};
-use mc_authkit::yggdrasil::models::{AuthenticateRequest, SignoutRequest, YggdrasilAgent};
 use mc_authkit::yggdrasil::{YggdrasilAuthOutcome, YggdrasilClient};
 use mc_authkit::{AuthError, Profile, SecretToken, YggdrasilAccount};
 use serde_json::json;
@@ -22,14 +21,10 @@ const FIXTURE_ERROR_FORBIDDEN: &str = include_str!("fixtures/yggdrasil_error_for
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
 #[test]
-fn initializes_yggdrasil_client_and_default_agent() {
+fn initializes_yggdrasil_client() {
     let client = YggdrasilClient::new(reqwest::Client::new(), "https://example.com/api/yggdrasil");
     assert_eq!(client.api_url(), "https://example.com/api/yggdrasil");
     assert!(client.prefetched_metadata().is_none());
-
-    let agent = YggdrasilAgent::default();
-    assert_eq!(agent.name, "Minecraft");
-    assert_eq!(agent.version, 1);
 }
 
 #[tokio::test]
@@ -431,19 +426,5 @@ async fn server_error_mapping_and_secret_redaction() -> TestResult {
         }
     }
 
-    // Verify request DTO Debug implementations never leak passwords.
-    let auth_req = AuthenticateRequest {
-        agent: YggdrasilAgent::default(),
-        username: "user@example.invalid".to_owned(),
-        password: SecretToken::new("do-not-leak-me"),
-        client_token: None,
-        request_user: true,
-    };
-    let signout_req = SignoutRequest {
-        username: "user@example.invalid".to_owned(),
-        password: SecretToken::new("do-not-leak-me-either"),
-    };
-    assert!(!format!("{auth_req:?}").contains("do-not-leak-me"));
-    assert!(!format!("{signout_req:?}").contains("do-not-leak-me-either"));
     Ok(())
 }

@@ -1,8 +1,9 @@
 //! Unified account, profile, and redacted token models.
 
 use std::fmt;
+use std::time::Duration;
 
-use jiff::Timestamp;
+use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use zeroize::{Zeroize, ZeroizeOnDrop};
@@ -99,6 +100,42 @@ pub struct MicrosoftAccount {
     pub xuid: Option<String>,
 }
 
+impl MicrosoftAccount {
+    /// Returns `true` if the Minecraft access token is expired at the current system time.
+    #[must_use]
+    pub fn is_expired(&self) -> bool {
+        self.is_expired_at(Timestamp::now())
+    }
+
+    /// Returns `true` if the Minecraft access token is expired at `now`.
+    #[must_use]
+    pub fn is_expired_at(&self, now: Timestamp) -> bool {
+        now >= self.expires_at
+    }
+
+    /// Returns `true` if the Minecraft access token is already expired or will expire
+    /// within `duration` of the current system time.
+    ///
+    /// Useful for proactively renewing tokens before launching the game.
+    #[must_use]
+    pub fn expires_within(&self, duration: Duration) -> bool {
+        self.expires_within_at(Timestamp::now(), duration)
+    }
+
+    /// Returns `true` if the Minecraft access token is already expired at `now` or will
+    /// expire within `duration` after `now`.
+    #[must_use]
+    pub fn expires_within_at(&self, now: Timestamp, duration: Duration) -> bool {
+        let Ok(signed_duration) = SignedDuration::try_from(duration) else {
+            return true;
+        };
+        let Ok(cutoff) = now.checked_add(signed_duration) else {
+            return true;
+        };
+        cutoff >= self.expires_at
+    }
+}
+
 /// Authenticated Yggdrasil / authlib-injector account.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct YggdrasilAccount {
@@ -145,6 +182,24 @@ impl Account {
             Self::Microsoft(account) => &account.profile.name,
             Self::Yggdrasil(account) => &account.profile.name,
         }
+    }
+
+    /// Returns the player profile metadata if this account carries one.
+    ///
+    /// Offline accounts return `None`.
+    #[must_use]
+    pub fn profile(&self) -> Option<&Profile> {
+        match self {
+            Self::Offline(_) => None,
+            Self::Microsoft(account) => Some(&account.profile),
+            Self::Yggdrasil(account) => Some(&account.profile),
+        }
+    }
+
+    /// Returns `true` if this is an [`Account::Offline`] account.
+    #[must_use]
+    pub fn is_offline(&self) -> bool {
+        matches!(self, Self::Offline(_))
     }
 
     /// Returns the access token if this account carries one.
