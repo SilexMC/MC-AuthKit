@@ -6,6 +6,7 @@ use thiserror::Error;
 pub type Result<T> = std::result::Result<T, AuthError>;
 
 /// Strongly typed Xbox Live XSTS (`XErr`) error codes.
+#[non_exhaustive]
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum XstsErrorCode {
     /// `2148916233`: The Microsoft account does not have an Xbox Live profile.
@@ -55,6 +56,7 @@ impl XstsErrorCode {
 }
 
 /// Top-level error type returned by `mc-authkit`.
+#[non_exhaustive]
 #[derive(Debug, Error)]
 pub enum AuthError {
     /// Input validation failed before issuing a request.

@@ -58,7 +58,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     let callback = server.wait_for_callback(Duration::from_secs(300)).await?;
     let oauth_token = auth
-        .exchange_auth_code(&challenge, &callback.code, &callback.state)
+        .exchange_auth_code(&challenge, callback.code.expose_secret(), &callback.state)
         .await?;
     let account = auth
         .complete_with_oauth_token(&oauth_token, |step| {

@@ -159,3 +159,21 @@ impl Account {
         }
     }
 }
+
+impl From<OfflineAccount> for Account {
+    fn from(account: OfflineAccount) -> Self {
+        Self::Offline(account)
+    }
+}
+
+impl From<MicrosoftAccount> for Account {
+    fn from(account: MicrosoftAccount) -> Self {
+        Self::Microsoft(account)
+    }
+}
+
+impl From<YggdrasilAccount> for Account {
+    fn from(account: YggdrasilAccount) -> Self {
+        Self::Yggdrasil(account)
+    }
+}

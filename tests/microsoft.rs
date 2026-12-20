@@ -15,7 +15,7 @@ use mc_authkit::microsoft::xbox::XblToken;
 use mc_authkit::microsoft::{
     Endpoints, MicrosoftAuth, MicrosoftAuthConfig, MicrosoftAuthStep, RpsTicketPrefix,
 };
-use mc_authkit::{AuthError, MicrosoftAccount, Profile, SecretToken, XstsErrorCode};
+use mc_authkit::{Account, AuthError, MicrosoftAccount, Profile, SecretToken, XstsErrorCode};
 use serde_json::json;
 use sha2::{Digest as _, Sha256};
 use url::Url;
@@ -108,10 +108,12 @@ fn maps_known_xsts_error_codes() {
 fn formats_custom_azure_app_rps_ticket_with_delegated_prefix() {
     let config = MicrosoftAuthConfig::new("example-client-id")
         .with_redirect_uri("http://127.0.0.1:25565/callback")
+        .with_scope("XboxLive.signin offline_access openid")
         .with_endpoints(Endpoints::default());
     let auth = MicrosoftAuth::new(reqwest::Client::new(), config);
 
     assert_eq!(auth.config().client_id, "example-client-id");
+    assert_eq!(auth.config().scope, "XboxLive.signin offline_access openid");
     assert_eq!(auth.config().rps_ticket_prefix, RpsTicketPrefix::Delegated);
     assert!(!auth.config().check_ownership);
     assert_eq!(
@@ -246,6 +248,9 @@ async fn complete_four_hop_flow_succeeds_and_reports_progress_in_order() -> Test
     assert!(!debug_output.contains("sample-minecraft-jwt-access-token"));
     assert!(!debug_output.contains("sample-ms-oauth-refresh-token"));
     assert!(debug_output.contains("[REDACTED]"));
+
+    let unified: Account = account.into();
+    assert_eq!(unified.username(), "SamplePlayer");
     Ok(())
 }
 
@@ -1038,8 +1043,12 @@ async fn loopback_server_captures_callback_ignores_favicon_and_closes_port() -> 
     });
 
     let callback = server.wait_for_callback(Duration::from_secs(5)).await?;
-    assert_eq!(callback.code, "loopback-code-123");
+    assert_eq!(callback.code.expose_secret(), "loopback-code-123");
     assert_eq!(callback.state, "loopback-state-456");
+
+    let callback_debug = format!("{callback:?}");
+    assert!(!callback_debug.contains("loopback-code-123"));
+    assert!(callback_debug.contains("[REDACTED]"));
 
     let (status, body) = sender_task.await??;
     assert_eq!(status, 200);

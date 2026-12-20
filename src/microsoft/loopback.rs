@@ -8,6 +8,7 @@ use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::{TcpListener, TcpStream};
 use url::Url;
 
+use crate::account::SecretToken;
 use crate::error::{AuthError, Result};
 
 const MAX_REQUEST_BYTES: usize = 8192;
@@ -21,7 +22,7 @@ const HTML_NOT_FOUND_BODY: &str = "<!DOCTYPE html><html lang=\"en\"><head><meta 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoopbackCallback {
     /// OAuth2 authorization code returned by Microsoft.
-    pub code: String,
+    pub code: SecretToken,
     /// CSRF state echoed back by Microsoft.
     pub state: String,
 }
@@ -154,7 +155,10 @@ async fn accept_callback(listener: &TcpListener, callback_path: &str) -> Result<
         match (code, state) {
             (Some(code), Some(state)) => {
                 write_html_response(&mut stream, "200 OK", HTML_SUCCESS_BODY).await;
-                return Ok(LoopbackCallback { code, state });
+                return Ok(LoopbackCallback {
+                    code: SecretToken::new(code),
+                    state,
+                });
             }
             _ => {
                 write_html_response(&mut stream, "400 Bad Request", HTML_ERROR_BODY).await;

@@ -141,6 +141,13 @@ impl MicrosoftAuthConfig {
         self
     }
 
+    /// Overrides the OAuth2 scope string (defaults to `"XboxLive.signin offline_access"`).
+    #[must_use]
+    pub fn with_scope(mut self, scope: impl Into<String>) -> Self {
+        self.scope = scope.into();
+        self
+    }
+
     /// Overrides the `RpsTicket` prefix applied during Xbox Live authentication.
     #[must_use]
     pub fn with_rps_ticket_prefix(mut self, rps_ticket_prefix: RpsTicketPrefix) -> Self {
