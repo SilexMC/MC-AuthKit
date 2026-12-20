@@ -28,6 +28,8 @@ A pure Rust Minecraft authentication library (`mc-authkit`) built for desktop la
 | `native-tls` | No | Enables `reqwest`'s `native-tls` backend |
 | `loopback-server` | No | Optional local `127.0.0.1` callback listener for Microsoft Auth Code + PKCE |
 
+Building with `--no-default-features` compiles only the shared account and error models (`account`, `error`) with zero HTTP or async runtime dependencies.
+
 ## Quick Example (Offline)
 
 ```rust

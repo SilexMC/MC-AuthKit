@@ -6,11 +6,14 @@ pub mod minecraft;
 pub mod oauth;
 pub mod xbox;
 
+#[cfg(feature = "loopback-server")]
+pub use loopback::{LoopbackCallback, LoopbackServer};
+pub use minecraft::MinecraftAccessToken;
+pub use oauth::{AuthCodeChallenge, DeviceCodePrompt, MicrosoftOAuthToken};
+pub use xbox::{XblToken, XstsToken};
+
 use crate::account::{MicrosoftAccount, Profile, SecretToken};
 use crate::error::{AuthError, Result};
-use crate::microsoft::minecraft::MinecraftAccessToken;
-use crate::microsoft::oauth::{AuthCodeChallenge, DeviceCodePrompt, MicrosoftOAuthToken};
-use crate::microsoft::xbox::{XblToken, XstsToken};
 
 /// Maximum length (in bytes) of non-JSON error body snippets retained in [`AuthError::UnexpectedStatus`].
 const MAX_ERROR_BODY_SNIPPET_BYTES: usize = 512;

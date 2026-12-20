@@ -3,12 +3,14 @@
 pub mod ali;
 pub mod models;
 
+pub use ali::AliServerMetadata;
+
 use url::Url;
 use uuid::Uuid;
 
 use crate::account::{Profile, SecretToken, YggdrasilAccount};
 use crate::error::{AuthError, Result};
-use crate::yggdrasil::ali::{AliServerMetadata, discover_metadata, normalize_server_url};
+use crate::yggdrasil::ali::{discover_metadata, normalize_server_url};
 use crate::yggdrasil::models::{
     AuthenticateRequest, AuthenticateResponse, RefreshRequest, RefreshResponse, SignoutRequest,
     ValidateRequest, YggdrasilAgent, YggdrasilErrorResponse, YggdrasilProfile,

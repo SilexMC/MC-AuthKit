@@ -7,6 +7,9 @@
 //!
 //! The library performs no filesystem caching, spawns no browser processes, and
 //! never creates hidden global HTTP clients.
+//!
+//! Building with `--no-default-features` compiles only the shared account and
+//! error types ([`account`], [`error`]) with zero HTTP or async runtime dependencies.
 
 #![forbid(unsafe_code)]
 
@@ -25,4 +28,8 @@ pub mod yggdrasil;
 pub use account::{
     Account, MicrosoftAccount, OfflineAccount, Profile, SecretToken, Skin, YggdrasilAccount,
 };
+pub use chrono;
 pub use error::{AuthError, Result, XstsErrorCode};
+#[cfg(any(feature = "microsoft", feature = "yggdrasil"))]
+pub use reqwest;
+pub use uuid;
