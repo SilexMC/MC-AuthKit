@@ -1,6 +1,6 @@
 //! Minecraft Services token exchange, ownership verification, and profile retrieval.
 
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -20,7 +20,7 @@ pub struct MinecraftAccessToken {
     /// Bearer access token used for Minecraft profile APIs and game launch.
     pub access_token: SecretToken,
     /// Expiration timestamp of the access token.
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
 }
 
 #[derive(Serialize)]
@@ -114,9 +114,9 @@ pub async fn exchange_minecraft_token(
 
     let parsed: MinecraftLoginResponse = serde_json::from_str(&body)?;
     let lifetime_secs = i64::try_from(parsed.expires_in).unwrap_or(i64::MAX);
-    let expires_at = Utc::now()
-        .checked_add_signed(TimeDelta::seconds(lifetime_secs))
-        .unwrap_or(DateTime::<Utc>::MAX_UTC);
+    let expires_at = Timestamp::now()
+        .checked_add(SignedDuration::from_secs(lifetime_secs))
+        .unwrap_or(Timestamp::MAX);
 
     Ok(MinecraftAccessToken {
         access_token: parsed.access_token,

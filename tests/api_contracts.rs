@@ -46,7 +46,7 @@ fn account_from_conversions_work_for_all_variants() {
         profile: profile.clone(),
         access_token: SecretToken::new("ms-token"),
         refresh_token: Some(SecretToken::new("ms-refresh")),
-        expires_at: mc_authkit::chrono::Utc::now(),
+        expires_at: mc_authkit::jiff::Timestamp::now(),
         xuid: Some("12345".to_owned()),
     };
     let account: Account = microsoft.clone().into();

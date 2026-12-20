@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 use zeroize::{Zeroize, ZeroizeOnDrop};
@@ -94,7 +94,7 @@ pub struct MicrosoftAccount {
     /// Microsoft OAuth2 refresh token for silent renewal.
     pub refresh_token: Option<SecretToken>,
     /// Expiration timestamp of the Minecraft access token.
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
     /// Xbox User ID (XUID), if returned during authentication.
     pub xuid: Option<String>,
 }

@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use chrono::Utc;
+use jiff::Timestamp;
 use mc_authkit::microsoft::oauth::{DeviceCodePrompt, MicrosoftOAuthToken};
 use mc_authkit::microsoft::xbox::XblToken;
 use mc_authkit::microsoft::{
@@ -242,7 +242,7 @@ async fn complete_four_hop_flow_succeeds_and_reports_progress_in_order() -> Test
         Some("sample-ms-oauth-refresh-token")
     );
     assert_eq!(account.xuid.as_deref(), Some("2535000000000001"));
-    assert!(account.expires_at > Utc::now());
+    assert!(account.expires_at > Timestamp::now());
 
     let debug_output = format!("{account:?}");
     assert!(!debug_output.contains("sample-minecraft-jwt-access-token"));
@@ -968,7 +968,7 @@ async fn refresh_oauth_token_and_refresh_account_renew_session() -> TestResult {
         },
         access_token: SecretToken::new("expired-mc-token"),
         refresh_token: Some(SecretToken::new("previous-refresh-token")),
-        expires_at: Utc::now(),
+        expires_at: Timestamp::now(),
         xuid: None,
     };
 

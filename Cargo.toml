@@ -30,7 +30,7 @@ loopback-server = ["microsoft", "tokio?/net", "tokio?/io-util"]
 
 [dependencies]
 base64 = { version = "0.22", optional = true }
-chrono = { version = "0.4", default-features = false, features = ["clock", "serde"] }
+jiff = { version = "0.2", default-features = false, features = ["std", "serde"] }
 md-5 = { version = "0.10", optional = true }
 rand = { version = "0.9", optional = true }
 reqwest = { version = "0.12", default-features = false, features = ["json"], optional = true }

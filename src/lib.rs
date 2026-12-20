@@ -28,8 +28,8 @@ pub mod yggdrasil;
 pub use account::{
     Account, MicrosoftAccount, OfflineAccount, Profile, SecretToken, Skin, YggdrasilAccount,
 };
-pub use chrono;
 pub use error::{AuthError, Result, XstsErrorCode};
+pub use jiff;
 #[cfg(any(feature = "microsoft", feature = "yggdrasil"))]
 pub use reqwest;
 pub use uuid;

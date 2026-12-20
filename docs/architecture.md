@@ -12,7 +12,7 @@
 
 | Path | Responsibility |
 | --- | --- |
-| `src/lib.rs` | `#![forbid(unsafe_code)]`, feature-gated module exports, root re-exports (`Account`, `AuthError`, `chrono`, `uuid`, optional `reqwest`) |
+| `src/lib.rs` | `#![forbid(unsafe_code)]`, feature-gated module exports, root re-exports (`Account`, `AuthError`, `jiff`, `uuid`, optional `reqwest`) |
 | `src/account.rs` | `Account`, `OfflineAccount`, `MicrosoftAccount`, `YggdrasilAccount`, `Profile`, `Skin`, redacted `SecretToken` |
 | `src/error.rs` | Layered `AuthError` (`thiserror`) and `XstsErrorCode` mapping |
 | `src/offline.rs` | Pure synchronous Mojang UUIDv3 computation (`offline_uuid`, `authenticate`) |
