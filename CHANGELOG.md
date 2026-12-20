@@ -5,6 +5,18 @@ All notable changes to `mc-authkit` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-20
+
+### Changed
+
+- **Breaking**: Upgraded publicly re-exported `jiff` dependency from `0.2` to `1.1` (`jiff::Timestamp` types are incompatible across major versions).
+- Upgraded internal dependencies:
+  - `base64` from `0.22` to `0.23`
+  - `sha2` from `0.10` to `0.11`
+  - `md-5` from `0.10` to `0.11`
+  - `rand` from `0.9` to `0.10` (adapted `src/microsoft/oauth.rs` from `rand::RngCore` to `rand::Rng`)
+- Updated `Swatinem/rust-cache` pinned commit SHA in CI workflows.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

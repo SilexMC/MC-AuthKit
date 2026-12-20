@@ -12,21 +12,21 @@ Add `mc-authkit` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-mc-authkit = "1.0"
+mc-authkit = "2.0"
 ```
 
 To enable the optional local `127.0.0.1` callback server for Microsoft Authorization Code + PKCE:
 
 ```toml
 [dependencies]
-mc-authkit = { version = "1.0", features = ["loopback-server"] }
+mc-authkit = { version = "2.0", features = ["loopback-server"] }
 ```
 
 For offline-only builds with zero HTTP or async runtime dependencies:
 
 ```toml
 [dependencies]
-mc-authkit = { version = "1.0", default-features = false, features = ["offline"] }
+mc-authkit = { version = "2.0", default-features = false, features = ["offline"] }
 ```
 
 ## Design Goals
@@ -147,21 +147,21 @@ Licensed under the [MIT License](LICENSE).
 
 ```toml
 [dependencies]
-mc-authkit = "1.0"
+mc-authkit = "2.0"
 ```
 
 如需启用微软 Authorization Code + PKCE 的可选本地 `127.0.0.1` 回调服务器：
 
 ```toml
 [dependencies]
-mc-authkit = { version = "1.0", features = ["loopback-server"] }
+mc-authkit = { version = "2.0", features = ["loopback-server"] }
 ```
 
 仅需离线登录（零 HTTP 与异步运行时依赖）：
 
 ```toml
 [dependencies]
-mc-authkit = { version = "1.0", default-features = false, features = ["offline"] }
+mc-authkit = { version = "2.0", default-features = false, features = ["offline"] }
 ```
 
 ## 设计目标
